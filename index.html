@@ -303,6 +303,16 @@
   .winner-banner h3 { font-size: 18px; font-weight: 700; color: #713F12; }
   .winner-banner p { font-size: 14px; color: #92400E; margin-top: 6px; }
 
+  /* Group header in country grid */
+  .group-header {
+    grid-column: 1 / -1;
+    font-size: 12px; font-weight: 700; color: #3182F6;
+    background: #EFF6FF; border-radius: 8px;
+    padding: 6px 10px; margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+  .group-header:first-child { margin-top: 0; }
+
   /* Responsive */
   @media (max-width: 400px) {
     .country-grid { grid-template-columns: repeat(3, 1fr); }
@@ -748,26 +758,58 @@ function saveData(d) {
   localStorage.setItem(DB_KEY, JSON.stringify(d));
 }
 
-// ==================== COUNTRIES ====================
-const COUNTRIES = [
-  {iso:'us', name:'미국'}, {iso:'ca', name:'캐나다'}, {iso:'mx', name:'멕시코'},
-  {iso:'de', name:'독일'}, {iso:'es', name:'스페인'}, {iso:'fr', name:'프랑스'},
-  {iso:'gb-eng', name:'잉글랜드'}, {iso:'pt', name:'포르투갈'}, {iso:'nl', name:'네덜란드'},
-  {iso:'be', name:'벨기에'}, {iso:'at', name:'오스트리아'}, {iso:'ch', name:'스위스'},
-  {iso:'hr', name:'크로아티아'}, {iso:'dk', name:'덴마크'}, {iso:'tr', name:'튀르키예'},
-  {iso:'gb-sct', name:'스코틀랜드'}, {iso:'rs', name:'세르비아'}, {iso:'cz', name:'체코'},
-  {iso:'sk', name:'슬로바키아'}, {iso:'hu', name:'헝가리'},
-  {iso:'br', name:'브라질'}, {iso:'ar', name:'아르헨티나'}, {iso:'co', name:'콜롬비아'},
-  {iso:'ec', name:'에콰도르'}, {iso:'uy', name:'우루과이'}, {iso:'cl', name:'칠레'},
-  {iso:'pa', name:'파나마'}, {iso:'hn', name:'온두라스'}, {iso:'cr', name:'코스타리카'},
-  {iso:'jp', name:'일본'}, {iso:'kr', name:'대한민국'}, {iso:'ir', name:'이란'},
-  {iso:'au', name:'호주'}, {iso:'sa', name:'사우디아라비아'}, {iso:'jo', name:'요르단'},
-  {iso:'iq', name:'이라크'}, {iso:'uz', name:'우즈베키스탄'}, {iso:'cn', name:'중국'},
-  {iso:'ma', name:'모로코'}, {iso:'sn', name:'세네갈'}, {iso:'eg', name:'이집트'},
-  {iso:'ng', name:'나이지리아'}, {iso:'ci', name:'코트디부아르'}, {iso:'tn', name:'튀니지'},
-  {iso:'za', name:'남아공'}, {iso:'cm', name:'카메룬'}, {iso:'dz', name:'알제리'},
-  {iso:'nz', name:'뉴질랜드'}
+// ==================== COUNTRIES (2026 북중미 월드컵 공식 48개국) ====================
+const GROUPS = [
+  { group:'A조', teams:[
+    {iso:'mx', name:'멕시코'}, {iso:'za', name:'남아프리카공화국'},
+    {iso:'kr', name:'대한민국'}, {iso:'cz', name:'체코'}
+  ]},
+  { group:'B조', teams:[
+    {iso:'ca', name:'캐나다'}, {iso:'ba', name:'보스니아헤르체고비나'},
+    {iso:'qa', name:'카타르'}, {iso:'ch', name:'스위스'}
+  ]},
+  { group:'C조', teams:[
+    {iso:'br', name:'브라질'}, {iso:'ma', name:'모로코'},
+    {iso:'ht', name:'아이티'}, {iso:'gb-sct', name:'스코틀랜드'}
+  ]},
+  { group:'D조', teams:[
+    {iso:'us', name:'미국'}, {iso:'py', name:'파라과이'},
+    {iso:'au', name:'호주'}, {iso:'tr', name:'튀르키예'}
+  ]},
+  { group:'E조', teams:[
+    {iso:'de', name:'독일'}, {iso:'cw', name:'퀴라소'},
+    {iso:'ci', name:'코트디부아르'}, {iso:'ec', name:'에콰도르'}
+  ]},
+  { group:'F조', teams:[
+    {iso:'nl', name:'네덜란드'}, {iso:'jp', name:'일본'},
+    {iso:'se', name:'스웨덴'}, {iso:'tn', name:'튀니지'}
+  ]},
+  { group:'G조', teams:[
+    {iso:'be', name:'벨기에'}, {iso:'eg', name:'이집트'},
+    {iso:'ir', name:'이란'}, {iso:'nz', name:'뉴질랜드'}
+  ]},
+  { group:'H조', teams:[
+    {iso:'es', name:'스페인'}, {iso:'cv', name:'카보베르데'},
+    {iso:'sa', name:'사우디아라비아'}, {iso:'uy', name:'우루과이'}
+  ]},
+  { group:'I조', teams:[
+    {iso:'fr', name:'프랑스'}, {iso:'sn', name:'세네갈'},
+    {iso:'iq', name:'이라크'}, {iso:'no', name:'노르웨이'}
+  ]},
+  { group:'J조', teams:[
+    {iso:'ar', name:'아르헨티나'}, {iso:'dz', name:'알제리'},
+    {iso:'at', name:'오스트리아'}, {iso:'jo', name:'요르단'}
+  ]},
+  { group:'K조', teams:[
+    {iso:'pt', name:'포르투갈'}, {iso:'cd', name:'DR콩고'},
+    {iso:'uz', name:'우즈베키스탄'}, {iso:'co', name:'콜롬비아'}
+  ]},
+  { group:'L조', teams:[
+    {iso:'gb-eng', name:'잉글랜드'}, {iso:'hr', name:'크로아티아'},
+    {iso:'gh', name:'가나'}, {iso:'pa', name:'파나마'}
+  ]}
 ];
+const COUNTRIES = GROUPS.flatMap(g => g.teams);
 
 function flagHtml(iso, sizeClass) {
   return `<span class="fi fi-${iso}${sizeClass ? ' '+sizeClass : ''}"></span>`;
@@ -883,16 +925,25 @@ function nextStep(n) {
 
 function renderCountryGrid(query) {
   const grid = document.getElementById('country-grid');
-  const filtered = COUNTRIES.filter(c =>
-    c.name.includes(query) || (query === '')
-  );
-  grid.innerHTML = filtered.map(c =>
-    `<div class="country-item${selectedCountry && selectedCountry.name === c.name ? ' selected' : ''}"
-      onclick="selectCountry('${c.name}')">
-      ${flagHtml(c.iso)}
-      <div class="name">${c.name}</div>
-    </div>`
-  ).join('');
+  if (query) {
+    const filtered = COUNTRIES.filter(c => c.name.includes(query));
+    grid.innerHTML = filtered.length === 0
+      ? '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#8B95A1;font-size:14px;">검색 결과가 없습니다</div>'
+      : filtered.map(c => countryItemHtml(c)).join('');
+  } else {
+    grid.innerHTML = GROUPS.map(g =>
+      `<div class="group-header">${g.group}</div>` +
+      g.teams.map(c => countryItemHtml(c)).join('')
+    ).join('');
+  }
+}
+
+function countryItemHtml(c) {
+  const sel = selectedCountry && selectedCountry.name === c.name ? ' selected' : '';
+  return `<div class="country-item${sel}" onclick="selectCountry('${c.name}')">
+    ${flagHtml(c.iso)}
+    <div class="name">${c.name}</div>
+  </div>`;
 }
 
 function filterCountries() {
